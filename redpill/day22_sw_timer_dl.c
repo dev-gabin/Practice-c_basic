@@ -94,38 +94,43 @@ int main(void)
 {
     printf("=== Day 22: Software Timer (Delta List) ===\n\n");
 
-    SetTimer(1, 10);
-    SetTimer(2, 5);
-    SetTimer(3, 15);
+    int ids[3] = { 1, 2, 3 };
+    int mss[3] = { 10, 5, 15 };
 
-    printf("[Timer List] ");
-    for (Timer* cur = timer_list; cur != NULL; cur = cur->next)
-        printf("(ID:%d, dt:%d, total:%d) -> ", cur->id, cur->dt, cur->total);
-    printf("NULL\n\n");
+    for (int i = 0; i < 3; i++)
+    {
+        InsertPos pos = SetTimer(ids[i], mss[i]);
+        printf("Timer %d set (%d ms) [Inserted %s]\n",
+               ids[i], mss[i], pos == INSERT_HEAD ? "at HEAD" : "in List");
 
-    printf(">> Start Ticking...\n");
+        printf("[Timer List] ");
+        for (Timer* cur = timer_list; cur != NULL; cur = cur->next)
+            printf("(ID:%d, dt:%d, total:%d) -> ", cur->id, cur->dt, cur->total);
+        printf("NULL\n");
+    }
+
+    printf("\n>> Start Ticking...\n");
     for (int t = 1; t <= 15; t++)
     {
         TickResult result = Tick();
 
-        printf("Tick %2d: ", t);
-        if (result.expired)
-            printf("Timer %d expired!\n", result.expired_id);
-        else if (result.has_head)
-            printf("next in %d\n", result.head_dt);
-        else
-            printf("(no active timer)\n");
-
         if (result.expired)
         {
-            printf("[Timer List] ");
-            for (Timer* cur = timer_list; cur != NULL; cur = cur->next)
-                printf("(ID:%d, dt:%d, total:%d) -> ", cur->id, cur->dt, cur->total);
-            printf("NULL\n\n");
+            printf("Tick %d: >> [Event] Timer %d expired! Action executed.\n", t, result.expired_id);
+            if (result.has_head)
+                printf("Rem Head dt: %d\n", result.head_dt);
+        }
+        else if (result.has_head)
+        {
+            printf("Tick %d: Rem Head dt: %d\n", t, result.head_dt);
+        }
+        else
+        {
+            printf("Tick %d: (no active timer)\n", t);
         }
     }
 
-    printf("\nAll timers cleared.\n");
+    printf("All timers cleared.\n");
 
     return 0;
 }
