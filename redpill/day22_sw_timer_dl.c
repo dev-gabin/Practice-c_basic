@@ -98,6 +98,11 @@ int main(void)
     SetTimer(2, 5);
     SetTimer(3, 15);
 
+    printf("[Timer List] ");
+    for (Timer* cur = timer_list; cur != NULL; cur = cur->next)
+        printf("(ID:%d, dt:%d, total:%d) -> ", cur->id, cur->dt, cur->total);
+    printf("NULL\n\n");
+
     printf(">> Start Ticking...\n");
     for (int t = 1; t <= 15; t++)
     {
@@ -110,6 +115,14 @@ int main(void)
             printf("next in %d\n", result.head_dt);
         else
             printf("(no active timer)\n");
+
+        if (result.expired)
+        {
+            printf("[Timer List] ");
+            for (Timer* cur = timer_list; cur != NULL; cur = cur->next)
+                printf("(ID:%d, dt:%d, total:%d) -> ", cur->id, cur->dt, cur->total);
+            printf("NULL\n\n");
+        }
     }
 
     printf("\nAll timers cleared.\n");
