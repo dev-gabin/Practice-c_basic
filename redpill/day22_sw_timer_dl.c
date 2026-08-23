@@ -3,8 +3,9 @@
 
 typedef struct Timer {
     int id;
-    int dt;       // Delta Time (바로 앞 타이머와의 차이)
-    int total;    // 원래 설정한 시간 (출력용)
+    int dt;                     // Delta Time (바로 앞 타이머와의 차이)
+    int total;                  // 원래 설정한 시간 (출력용)
+    void (*callback)(int id);   // 만료 시 실행할 콜백 함수
     struct Timer* next;
 } Timer;
 
@@ -12,18 +13,12 @@ Timer* timer_list = NULL;
 
 typedef enum { INSERT_HEAD, INSERT_MID } InsertPos;
 
-typedef struct {
-    int expired;      // 이번 tick에 만료된 타이머가 있으면 1
-    int expired_id;
-    int has_head;     // tick 이후 리스트가 비어있지 않으면 1
-    int head_dt;
-} TickResult;
-
-InsertPos SetTimer(int id, int ms)
+InsertPos SetTimer(int id, int ms, void (*callback)(int id))
 {
     Timer* new_timer = (Timer*)malloc(sizeof(Timer));
     new_timer->id = id;
     new_timer->total = ms;
+    new_timer->callback = callback;
 
     InsertPos pos;
 
@@ -65,29 +60,31 @@ InsertPos SetTimer(int id, int ms)
     return pos;
 }
 
-TickResult Tick(void)
+// 만료된 head가 있으면 콜백을 실행하고 제거.
+// 리턴값: 남은 head의 dt (없으면 -1)
+int Tick(void)
 {
-    TickResult result = { 0 };
-
-    if (timer_list == NULL) return result;
+    if (timer_list == NULL) return -1;
 
     timer_list->dt--;
 
     if (timer_list->dt <= 0)
     {
-        result.expired = 1;
-        result.expired_id = timer_list->id;
-
         Timer* expired = timer_list;
         timer_list = timer_list->next;
+
+        if (expired->callback != NULL)
+            expired->callback(expired->id);
+
         free(expired);
     }
 
-    result.has_head = (timer_list != NULL);
-    if (result.has_head)
-        result.head_dt = timer_list->dt;
+    return (timer_list != NULL) ? timer_list->dt : -1;
+}
 
-    return result;
+void OnTimerExpired(int id)
+{
+    printf(">> [Event] Timer %d expired! Action executed.\n", id);
 }
 
 int main(void)
@@ -99,7 +96,7 @@ int main(void)
 
     for (int i = 0; i < 3; i++)
     {
-        InsertPos pos = SetTimer(ids[i], mss[i]);
+        InsertPos pos = SetTimer(ids[i], mss[i], OnTimerExpired);
         printf("Timer %d set (%d ms) [Inserted %s]\n",
                ids[i], mss[i], pos == INSERT_HEAD ? "at HEAD" : "in List");
 
@@ -112,22 +109,11 @@ int main(void)
     printf("\n>> Start Ticking...\n");
     for (int t = 1; t <= 15; t++)
     {
-        TickResult result = Tick();
+        printf("Tick %d: ", t);
 
-        if (result.expired)
-        {
-            printf("Tick %d: >> [Event] Timer %d expired! Action executed.\n", t, result.expired_id);
-            if (result.has_head)
-                printf("Rem Head dt: %d\n", result.head_dt);
-        }
-        else if (result.has_head)
-        {
-            printf("Tick %d: Rem Head dt: %d\n", t, result.head_dt);
-        }
-        else
-        {
-            printf("Tick %d: (no active timer)\n", t);
-        }
+        int rem = Tick();
+        if (rem >= 0)
+            printf("Rem Head dt: %d\n", rem);
     }
 
     printf("All timers cleared.\n");
