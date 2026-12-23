@@ -1,48 +1,26 @@
-# C Programming Practice 💻
+# C 프로그래밍 실습
 
-A repository for practicing C programming fundamentals and documenting what I learn through hands-on exercises.
+C 언어의 기초 문법부터 포인터, 비트 연산, 메모리 처리까지 직접 코드를 작성하며 학습한 내용을 정리한 실습 기록입니다.
 
-## 📚 Learning Topics
+## 학습 내용
 
-* C syntax and fundamentals
-* Arrays and pointers
-* Bit operations
-* Memory handling
-* String and buffer handling
-* Functions
-* `sizeof` and `size_t`
-* `memmove` and overlapping memory
-* Checksum and XOR operations
-* CMake basics
+- **C 기초 문법** — 기본 문법, 자료형, 조건문, 반복문, 함수
+- **배열과 포인터** — 배열과 포인터의 동작 및 메모리 접근
+- **비트 연산** — 비트 반전, 순환 시프트, 비트맵
+- **메모리·버퍼 처리** — `sizeof`, `size_t`, `memmove`, 메모리 풀, 링 버퍼
+- **문자열 처리** — `strtok`을 이용한 문자열 분리
+- **체크섬과 XOR** — XOR 기반 체크섬 계산 및 데이터 검증
+- **CMake 기초** — C 프로젝트 빌드 구성 기초
 
-More exercises and topics will be added as I continue learning.
+## 폴더 구성
 
-## 📁 Repository Structure
-This repository contains C programming exercises, course assignments, 
-and structured practice projects created throughout the learning process.
+| 폴더 | 내용 |
+|---|---|
+| [backup](./backup/) | 초기 문법 실습 (비트 연산, 계산기, 엔디언, 소수 등) |
+| [redpill](./redpill/) | 날짜별 수업 과제 (체크섬, 메모리 풀, 링 버퍼, 디바운싱 등) |
+| [src](./src/) | Windows 콘솔 CLI 실습 (`app`, `cli`, `hw/driver`로 분리) |
+| [include](./include/) | 초기 실습용 헤더 파일 |
 
-```text
-c_basic/
-├── backup/          # Earlier C programming exercises
-├── include/         # Header files from earlier practice
-├── redpill/         # Course assignments
-├── src/             # Structured C programming practice
-│   ├── app/         # Application logic
-│   ├── cli/         # Command-line interface
-│   ├── hw/driver/   # Hardware/driver-related code
-│   └── main.c       # Program entry point
-├── CMakeLists.txt    # CMake build configuration
-└── README.md
-```
+## 사용 환경
 
-
-## 🛠 Tools & Environment
-* C
-* MSVC
-* CMake
-* Visual Studio Code
-* Git / GitHub
-
-## 🌱 Purpose
-
-The goal of this repository is to build a solid understanding of C by writing, modifying, and debugging code through practice.
+C, MSVC, CMake, Visual Studio Code, Git
